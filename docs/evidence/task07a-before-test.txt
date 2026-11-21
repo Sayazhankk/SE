@@ -1,0 +1,153 @@
+
+> expense-tracker@1.0.0 test
+> jest
+
+FAIL tests/server.test.js
+  ● resolveRequestPath › maps / to index.html
+
+    TypeError: resolveRequestPath is not a function
+
+    [0m [90m  7 |[39m describe([32m'resolveRequestPath'[39m[33m,[39m () [33m=>[39m {
+     [90m  8 |[39m   test([32m'maps / to index.html'[39m[33m,[39m () [33m=>[39m {
+    [31m[1m>[22m[39m[90m  9 |[39m     expect(resolveRequestPath([32m'/'[39m[33m,[39m [33mROOT[39m))[33m.[39mtoBe(path[33m.[39mjoin([33mROOT[39m[33m,[39m [32m'index.html'[39m))[33m;[39m
+     [90m    |[39m            [31m[1m^[22m[39m
+     [90m 10 |[39m   })[33m;[39m
+     [90m 11 |[39m
+     [90m 12 |[39m   test([32m'ignores the query string'[39m[33m,[39m () [33m=>[39m {[0m
+
+      at Object.resolveRequestPath (tests/server.test.js:9:12)
+
+  ● resolveRequestPath › ignores the query string
+
+    TypeError: resolveRequestPath is not a function
+
+    [0m [90m 11 |[39m
+     [90m 12 |[39m   test([32m'ignores the query string'[39m[33m,[39m () [33m=>[39m {
+    [31m[1m>[22m[39m[90m 13 |[39m     expect(resolveRequestPath([32m'/?a=1'[39m[33m,[39m [33mROOT[39m))[33m.[39mtoBe(path[33m.[39mjoin([33mROOT[39m[33m,[39m [32m'index.html'[39m))[33m;[39m
+     [90m    |[39m            [31m[1m^[22m[39m
+     [90m 14 |[39m   })[33m;[39m
+     [90m 15 |[39m
+     [90m 16 |[39m   test([32m'serves files inside the project'[39m[33m,[39m () [33m=>[39m {[0m
+
+      at Object.resolveRequestPath (tests/server.test.js:13:12)
+
+  ● resolveRequestPath › serves files inside the project
+
+    TypeError: resolveRequestPath is not a function
+
+    [0m [90m 15 |[39m
+     [90m 16 |[39m   test([32m'serves files inside the project'[39m[33m,[39m () [33m=>[39m {
+    [31m[1m>[22m[39m[90m 17 |[39m     expect(resolveRequestPath([32m'/src/calculator.js'[39m[33m,[39m [33mROOT[39m))[33m.[39mtoBe(
+     [90m    |[39m            [31m[1m^[22m[39m
+     [90m 18 |[39m       path[33m.[39mjoin([33mROOT[39m[33m,[39m [32m'src'[39m[33m,[39m [32m'calculator.js'[39m)
+     [90m 19 |[39m     )[33m;[39m
+     [90m 20 |[39m   })[33m;[39m[0m
+
+      at Object.resolveRequestPath (tests/server.test.js:17:12)
+
+  ● resolveRequestPath › rejects ../ traversal
+
+    TypeError: resolveRequestPath is not a function
+
+    [0m [90m 21 |[39m
+     [90m 22 |[39m   test([32m'rejects ../ traversal'[39m[33m,[39m () [33m=>[39m {
+    [31m[1m>[22m[39m[90m 23 |[39m     expect(resolveRequestPath([32m'/../outside.txt'[39m[33m,[39m [33mROOT[39m))[33m.[39mtoBeNull()[33m;[39m
+     [90m    |[39m            [31m[1m^[22m[39m
+     [90m 24 |[39m   })[33m;[39m
+     [90m 25 |[39m
+     [90m 26 |[39m   test([32m'rejects encoded traversal'[39m[33m,[39m () [33m=>[39m {[0m
+
+      at Object.resolveRequestPath (tests/server.test.js:23:12)
+
+  ● resolveRequestPath › rejects encoded traversal
+
+    TypeError: resolveRequestPath is not a function
+
+    [0m [90m 25 |[39m
+     [90m 26 |[39m   test([32m'rejects encoded traversal'[39m[33m,[39m () [33m=>[39m {
+    [31m[1m>[22m[39m[90m 27 |[39m     expect(resolveRequestPath([32m'/%2e%2e/outside.txt'[39m[33m,[39m [33mROOT[39m))[33m.[39mtoBeNull()[33m;[39m
+     [90m    |[39m            [31m[1m^[22m[39m
+     [90m 28 |[39m     expect(resolveRequestPath([32m'/..%2foutside.txt'[39m[33m,[39m [33mROOT[39m))[33m.[39mtoBeNull()[33m;[39m
+     [90m 29 |[39m   })[33m;[39m
+     [90m 30 |[39m[0m
+
+      at Object.resolveRequestPath (tests/server.test.js:27:12)
+
+  ● resolveRequestPath › rejects dotfiles and dot folders
+
+    TypeError: resolveRequestPath is not a function
+
+    [0m [90m 30 |[39m
+     [90m 31 |[39m   test([32m'rejects dotfiles and dot folders'[39m[33m,[39m () [33m=>[39m {
+    [31m[1m>[22m[39m[90m 32 |[39m     expect(resolveRequestPath([32m'/.gitignore'[39m[33m,[39m [33mROOT[39m))[33m.[39mtoBeNull()[33m;[39m
+     [90m    |[39m            [31m[1m^[22m[39m
+     [90m 33 |[39m     expect(resolveRequestPath([32m'/.bolt/config.json'[39m[33m,[39m [33mROOT[39m))[33m.[39mtoBeNull()[33m;[39m
+     [90m 34 |[39m   })[33m;[39m
+     [90m 35 |[39m })[33m;[39m[0m
+
+      at Object.resolveRequestPath (tests/server.test.js:32:12)
+
+  ● static server over HTTP › serves the index page
+
+    TypeError: Cannot read properties of undefined (reading 'listen')
+
+    [0m [90m 50 |[39m
+     [90m 51 |[39m   beforeAll((done) [33m=>[39m {
+    [31m[1m>[22m[39m[90m 52 |[39m     server[33m.[39mlisten([35m0[39m[33m,[39m [32m'127.0.0.1'[39m[33m,[39m () [33m=>[39m {
+     [90m    |[39m            [31m[1m^[22m[39m
+     [90m 53 |[39m       port [33m=[39m server[33m.[39maddress()[33m.[39mport[33m;[39m
+     [90m 54 |[39m       done()[33m;[39m
+     [90m 55 |[39m     })[33m;[39m[0m
+
+      at Object.listen (tests/server.test.js:52:12)
+
+  ● static server over HTTP › refuses dotfiles
+
+    TypeError: Cannot read properties of undefined (reading 'listen')
+
+    [0m [90m 50 |[39m
+     [90m 51 |[39m   beforeAll((done) [33m=>[39m {
+    [31m[1m>[22m[39m[90m 52 |[39m     server[33m.[39mlisten([35m0[39m[33m,[39m [32m'127.0.0.1'[39m[33m,[39m () [33m=>[39m {
+     [90m    |[39m            [31m[1m^[22m[39m
+     [90m 53 |[39m       port [33m=[39m server[33m.[39maddress()[33m.[39mport[33m;[39m
+     [90m 54 |[39m       done()[33m;[39m
+     [90m 55 |[39m     })[33m;[39m[0m
+
+      at Object.listen (tests/server.test.js:52:12)
+
+  ● static server over HTTP › refuses path traversal
+
+    TypeError: Cannot read properties of undefined (reading 'listen')
+
+    [0m [90m 50 |[39m
+     [90m 51 |[39m   beforeAll((done) [33m=>[39m {
+    [31m[1m>[22m[39m[90m 52 |[39m     server[33m.[39mlisten([35m0[39m[33m,[39m [32m'127.0.0.1'[39m[33m,[39m () [33m=>[39m {
+     [90m    |[39m            [31m[1m^[22m[39m
+     [90m 53 |[39m       port [33m=[39m server[33m.[39maddress()[33m.[39mport[33m;[39m
+     [90m 54 |[39m       done()[33m;[39m
+     [90m 55 |[39m     })[33m;[39m[0m
+
+      at Object.listen (tests/server.test.js:52:12)
+
+
+  ● Test suite failed to run
+
+    TypeError: Cannot read properties of undefined (reading 'close')
+
+    [0m [90m 57 |[39m
+     [90m 58 |[39m   afterAll((done) [33m=>[39m {
+    [31m[1m>[22m[39m[90m 59 |[39m     server[33m.[39mclose(done)[33m;[39m
+     [90m    |[39m            [31m[1m^[22m[39m
+     [90m 60 |[39m   })[33m;[39m
+     [90m 61 |[39m
+     [90m 62 |[39m   test([32m'serves the index page'[39m[33m,[39m [36masync[39m () [33m=>[39m {[0m
+
+      at Object.close (tests/server.test.js:59:12)
+
+PASS tests/calculator.test.js
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       9 failed, 10 passed, 19 total
+Snapshots:   0 total
+Time:        1.387 s
+Ran all test suites.

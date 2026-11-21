@@ -1,0 +1,17 @@
+PASS tests/calculator.test.js
+PASS tests/server.test.js
+----------------|---------|----------|---------|---------|-------------------
+File            | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+----------------|---------|----------|---------|---------|-------------------
+All files       |   87.93 |    82.75 |    90.9 |   88.67 |                   
+ project        |   82.05 |    80.95 |      80 |   83.33 |                   
+  index.js      |   82.05 |    80.95 |      80 |   83.33 | 20,46-48,57-58    
+ project/src    |     100 |     87.5 |     100 |     100 |                   
+  calculator.js |     100 |     87.5 |     100 |     100 | 40                
+----------------|---------|----------|---------|---------|-------------------
+
+Test Suites: 2 passed, 2 total
+Tests:       19 passed, 19 total
+Snapshots:   0 total
+Time:        2.203 s
+Ran all test suites.
