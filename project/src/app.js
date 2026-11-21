@@ -13,12 +13,17 @@
       const adjusted = applyCategoryAdjustment(e.category, e.amount);
 
       const tr = document.createElement('tr');
-      tr.innerHTML =
-        '<td>' + e.title + '</td>' +
-        '<td>' + e.category + '</td>' +
-        '<td>$' + e.amount.toFixed(2) + '</td>' +
-        '<td>$' + adjusted.toFixed(2) + '</td>';
-
+      const cells = [
+        e.title,
+        e.category,
+        '$' + e.amount.toFixed(2),
+        '$' + adjusted.toFixed(2)
+      ];
+      for (const text of cells) {
+        const td = document.createElement('td');
+        td.textContent = text;
+        tr.appendChild(td);
+      }
       const del = document.createElement('button');
       del.textContent = 'Delete';
       del.className = 'danger';
