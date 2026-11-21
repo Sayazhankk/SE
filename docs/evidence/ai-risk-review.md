@@ -2,7 +2,7 @@
 
 Project: Expense Tracker (plain HTML + JavaScript, Jest, ESLint)
 Baseline: commit `cfbb393`, tag `baseline`
-Author: <YOUR SURNAME AND NAME>
+Author: Фамилия Имя
 Date of review: 21 November 2026
 
 ## 1. How the review was done

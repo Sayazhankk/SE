@@ -1,7 +1,7 @@
 # Task 05 - Risk Register
 
 Project: Expense Tracker | Baseline: commit `cfbb393`, tag `baseline`
-Author: <YOUR SURNAME AND NAME> | Date: 21 November 2026
+Author: Фамилия Имя | Date: 21 November 2026
 
 Scoring: likelihood (L) 1-3 and impact (I) 1-3, score = L x I (1-9).
 - Likelihood: 1 = unlikely, 2 = possible in normal use or by a deliberate user, 3 = likely in normal use.
@@ -37,7 +37,7 @@ highest score and the highest impact, both are reproduced by me, and both have s
 - Evidence: `docs/evidence/xss-broken-image.png`, `docs/evidence/xss-alert.png`. The dialog with the text `1` appeared after reloading the page.
 - Score: L2 (local single-user app, but nothing stops the input), I3 (script execution) = **6**.
 - Mitigation: build cells with `textContent` instead of `innerHTML`.
-- Owner: <YOUR NAME> (developer).
+- Owner: Фамилия Имя (developer).
 - Verification plan: re-enter the same title and reload; no dialog must appear and the title must show as plain text. Run `npm test` and `npm run lint`.
 - Expected residual risk: low. Other inputs (category, amount) are not user-typed strings, but this will be rechecked in Task 07.
 
@@ -47,7 +47,7 @@ highest score and the highest impact, both are reproduced by me, and both have s
 - Evidence: `curl --path-as-is http://localhost:3000/../outside.txt` returned `SECRET-OUTSIDE-ROOT` (file in the repository root, outside `project/`); `curl -i http://localhost:3000/.gitignore` returned `200 OK` and the file content. Saved in `docs/evidence/path-traversal.txt`.
 - Score: L2 (needs a deliberate request, local server), I3 (reads files outside the project) = **6**.
 - Mitigation: resolve the requested path, serve it only if it stays inside the project folder, and refuse dotfiles and non-public files.
-- Owner: <YOUR NAME> (developer).
+- Owner: Фамилия Имя (developer).
 - Verification plan: repeat both `curl` commands (expect 403 or 404), add an automated test that starts the exported server on a free port and requests `/../` and `/.gitignore`, and confirm `/` still returns 200.
 - Expected residual risk: low. The server remains a minimal prototype server and should not be exposed to a network.
 
@@ -56,7 +56,7 @@ highest score and the highest impact, both are reproduced by me, and both have s
 - Evidence: `docs/evidence/baseline-coverage.txt` lists only `calculator.js`.
 - Score: L2, I2 = 4.
 - Mitigation: add the server tests from RR-02; storage tests are optional.
-- Owner: <YOUR NAME>.
+- Owner: Фамилия Имя.
 - Verification plan: `npx jest --coverage` after the change must list `index.js`.
 - Expected residual risk: medium (UI and storage still untested).
 
@@ -65,7 +65,7 @@ highest score and the highest impact, both are reproduced by me, and both have s
 - Evidence: `docs/evidence/negative-amount.png` (`$-50.00`, adjusted `$-52.50`, total `-52.50`).
 - Score: L2, I2 = 4.
 - Mitigation: add `min="0.01"` to the input and reject non-positive or non-finite amounts in `app.js`.
-- Owner: <YOUR NAME>.
+- Owner: Фамилия Имя.
 - Verification plan: submit `-50` and `0`; neither may be stored.
 - Expected residual risk: low.
 
@@ -74,7 +74,7 @@ highest score and the highest impact, both are reproduced by me, and both have s
 - Evidence: `npm test` printed `Tests: 8 passed`; README says 7.
 - Score: L3, I1 = 3.
 - Mitigation: correct the README (or avoid a hard-coded number).
-- Owner: <YOUR NAME>.
+- Owner: Фамилия Имя.
 - Verification plan: compare README with `npm test` output.
 - Expected residual risk: very low.
 
@@ -83,7 +83,7 @@ highest score and the highest impact, both are reproduced by me, and both have s
 - Evidence: `same id: true` and `left: 0` from my `node -e` checks.
 - Score: L1 (hard to hit by hand), I2 = 2.
 - Mitigation: not planned in this assignment; accepted and documented.
-- Owner: <YOUR NAME>.
+- Owner: Фамилия Имя.
 - Verification plan: n/a.
 - Expected residual risk: unchanged (accepted).
 
@@ -92,7 +92,7 @@ highest score and the highest impact, both are reproduced by me, and both have s
 - Evidence: `baseline-coverage.txt` reports uncovered line 11 in `calculator.js`.
 - Score: L2, I1 = 2.
 - Mitigation: add one test for `other` returning +7%.
-- Owner: <YOUR NAME>.
+- Owner: Фамилия Имя.
 - Verification plan: `npx jest --coverage` must show line 11 covered.
 - Expected residual risk: very low.
 

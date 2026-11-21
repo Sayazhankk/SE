@@ -1,7 +1,7 @@
 # Task 07 - Mitigation and Verification
 
 Project: Expense Tracker | Baseline: commit `cfbb393`, tag `baseline`
-Author: <YOUR SURNAME AND NAME> | Date: 21 November 2026
+Author: Фамилия Имя | Date: 21 November 2026
 
 Two confirmed risks from the register (`docs/risk-register.md`) were selected because they
 share the highest score (6) and the highest impact (3): **RR-01** (stored XSS) and
