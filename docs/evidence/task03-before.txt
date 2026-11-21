@@ -1,0 +1,8 @@
+== BEFORE ==
+lines in calculator.js:
+53 src/calculator.js
+if/else-if branches:
+4
+tests:
+Test Suites: 1 passed, 1 total
+Tests:       8 passed, 8 total

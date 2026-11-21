@@ -1,21 +1,16 @@
+const ADJUSTMENT_RATES = {
+  food: 0.05, // 5% tax
+  travel: 0.1, // 10% tax
+  entertainment: -0.1, // 10% discount
+  other: 0.07 // 7% tax
+};
+
 function applyCategoryAdjustment(category, amount) {
-  let adjusted = amount;
-
-  if (category === 'food') {
-    adjusted = amount + amount * 0.05; // 5% tax
-  } else if (category === 'travel') {
-    adjusted = amount + amount * 0.1; // 10% tax
-  } else if (category === 'entertainment') {
-    adjusted = amount - amount * 0.1; // 10% discount
-  } else if (category === 'other') {
-    adjusted = amount + amount * 0.07; // 7% tax
-  } else {
-    adjusted = amount;
-  }
-
-  return Math.round(adjusted * 100) / 100;
+  const rate = Object.prototype.hasOwnProperty.call(ADJUSTMENT_RATES, category)
+    ? ADJUSTMENT_RATES[category]
+    : 0;
+  return Math.round((amount + amount * rate) * 100) / 100;
 }
-
 function totalsPerCategory(expenses) {
   const totals = {};
   for (const e of expenses) {

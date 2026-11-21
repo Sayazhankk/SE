@@ -22,6 +22,13 @@ describe('applyCategoryAdjustment', () => {
   test('unknown category returns amount unchanged', () => {
     expect(applyCategoryAdjustment('unknown', 100)).toBe(100);
   });
+    test('other applies 7% tax', () => {
+    expect(applyCategoryAdjustment('other', 100)).toBe(107);
+  });
+
+  test('inherited object keys are not treated as categories', () => {
+    expect(applyCategoryAdjustment('constructor', 100)).toBe(100);
+  });
 });
 
 describe('totalsPerCategory', () => {

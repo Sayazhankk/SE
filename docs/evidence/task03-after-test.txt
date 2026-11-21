@@ -1,0 +1,26 @@
+
+> expense-tracker@1.0.0 test
+> jest
+
+PASS tests/calculator.test.js
+  applyCategoryAdjustment
+    √ food applies 5% tax (4 ms)
+    √ travel applies 10% tax (7 ms)
+    √ entertainment applies 10% discount
+    √ unknown category returns amount unchanged (1 ms)
+    √ other applies 7% tax
+    √ inherited object keys are not treated as categories
+  totalsPerCategory
+    √ groups adjusted amounts by category (2 ms)
+  grandTotal
+    √ sums adjusted amounts across all categories (1 ms)
+  addExpense
+    √ appends an expense without mutating the original list
+  deleteExpense
+    √ removes the expense with the given id (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       10 passed, 10 total
+Snapshots:   0 total
+Time:        1.036 s
+Ran all test suites.

@@ -1,0 +1,28 @@
+PASS tests/calculator.test.js
+  applyCategoryAdjustment
+    √ food applies 5% tax (3 ms)
+    √ travel applies 10% tax
+    √ entertainment applies 10% discount (1 ms)
+    √ unknown category returns amount unchanged
+    √ other applies 7% tax (1 ms)
+    √ inherited object keys are not treated as categories
+  totalsPerCategory
+    √ groups adjusted amounts by category (1 ms)
+  grandTotal
+    √ sums adjusted amounts across all categories
+  addExpense
+    √ appends an expense without mutating the original list
+  deleteExpense
+    √ removes the expense with the given id
+
+---------------|---------|----------|---------|---------|-------------------
+File           | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+---------------|---------|----------|---------|---------|-------------------
+All files      |     100 |     87.5 |     100 |     100 |                   
+ calculator.js |     100 |     87.5 |     100 |     100 | 40                
+---------------|---------|----------|---------|---------|-------------------
+Test Suites: 1 passed, 1 total
+Tests:       10 passed, 10 total
+Snapshots:   0 total
+Time:        1.09 s
+Ran all test suites.

@@ -1,0 +1,5 @@
+== AFTER ==
+lines in calculator.js:
+48 src/calculator.js
+if/else-if branches:
+0
