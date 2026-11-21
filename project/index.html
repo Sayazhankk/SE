@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Tracker</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; max-width: 720px; margin: 0 auto; padding: 24px; color: #1a1a1a; }
+    h1 { font-size: 1.5rem; }
+    form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    input, select, button { padding: 8px; font-size: 14px; border: 1px solid #ccc; border-radius: 4px; }
+    button { cursor: pointer; background: #2563eb; color: #fff; border: none; }
+    button:hover { background: #1d4ed8; }
+    button.danger { background: #dc2626; }
+    button.danger:hover { background: #b91c1c; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
+    th { background: #f3f4f6; }
+    .totals { background: #f9fafb; padding: 16px; border-radius: 8px; }
+    .totals h2 { font-size: 1.1rem; margin-top: 0; }
+    .totals li { margin-bottom: 4px; }
+    .grand { font-weight: bold; margin-top: 8px; }
+  </style>
+  <meta property="og:image" content="https://bolt.new/static/og_default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+</head>
+<body>
+  <h1>Expense Tracker</h1>
+
+  <form id="expense-form">
+    <input type="text" id="title" placeholder="Title" required />
+    <input type="number" id="amount" placeholder="Amount" step="0.01" required />
+    <select id="category">
+      <option value="food">Food</option>
+      <option value="travel">Travel</option>
+      <option value="entertainment">Entertainment</option>
+      <option value="other">Other</option>
+    </select>
+    <button type="submit">Add</button>
+  </form>
+
+  <table id="expense-table">
+    <thead>
+      <tr><th>Title</th><th>Category</th><th>Amount</th><th>Adjusted</th><th></th></tr>
+    </thead>
+    <tbody id="expense-list"></tbody>
+  </table>
+
+  <div class="totals">
+    <h2>Totals per category</h2>
+    <ul id="totals-list"></ul>
+    <div class="grand">Grand total (adjusted): $<span id="grand-total">0.00</span></div>
+  </div>
+
+  <script src="./src/calculator.js"></script>
+  <script src="./src/storage.js"></script>
+  <script src="./src/app.js"></script>
+</body>
+</html>
