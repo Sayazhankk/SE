@@ -1,0 +1,523 @@
+===== AGENTS.md =====
+# AGENTS.md
+
+Instructions for AI coding agents working in this repository.
+Read this file fully before making any change.
+
+## 1. Purpose
+
+Expense Tracker is a small, prototype-quality browser app (plain HTML + JavaScript).
+Users add and delete expenses (title, amount, category) and see totals per category.
+Category adjustments are applied automatically:
+
+| Category      | Adjustment |
+|---------------|------------|
+| food          | +5% tax    |
+| travel        | +10% tax   |
+| entertainment | -10% discount |
+| other         | +7% tax    |
+| anything else | unchanged  |
+
+This is a coursework project (Software Engineering, Assignment #05).
+It is **not** production software and must never hold real financial data.
+
+## 2. Repository layout
+
+The application lives in the `project/` subfolder. Run all npm commands from there.
+
+```
+/                      repository root (AGENTS.md, docs/)
+docs/evidence/         test logs, screenshots, audit evidence (do not edit by hand)
+project/
+  index.html           UI
+  index.js             tiny static file server (npm start, port 3000)
+  src/calculator.js    business logic (adjustments, totals, add/delete)
+  src/storage.js       localStorage load/save helpers
+  src/app.js           UI wiring (DOM events, rendering)
+  tests/calculator.test.js   Jest tests for calculator.js
+  package.json, package-lock.json, eslint.config.js, README.md
+```
+
+Architecture rules:
+- Business logic stays in `src/calculator.js` and must remain pure (no DOM, no localStorage).
+- `src/app.js` is the only file that touches the DOM.
+- `src/storage.js` is the only file that touches localStorage.
+- Source files are plain scripts (no ES modules, no bundler). Keep the
+  `module.exports` guard at the bottom of each file so Jest can import them.
+
+## 3. Setup
+
+```bash
+cd project
+npm install
+```
+
+Requires Node.js (LTS) and npm. Use `npm ci` for a reproducible install when
+`package-lock.json` must not change.
+
+## 4. Safe commands (allowed without asking)
+
+Run from `project/`:
+
+| Command | Purpose |
+|---------|---------|
+| `npm test` | Run the Jest suite |
+| `npx jest --coverage` | Test run with coverage |
+| `npm run lint` | Run ESLint |
+| `npm start` | Start the local server at http://localhost:3000 (stop with Ctrl+C) |
+| `git status`, `git diff`, `git log --oneline` | Read-only inspection |
+| `ls`, `cat`, `grep` | Read-only inspection |
+
+## 5. Forbidden actions (never do these)
+
+- Never create, read, print, or commit secrets, API keys, tokens, or `.env` files.
+- Never deploy or publish anything (no production deploys, no `npm publish`).
+- Never run destructive commands: `rm -rf`, `git reset --hard`, `git push --force`,
+  `git clean -fdx`, deleting branches or tags (especially the `baseline` tag).
+- Never rewrite or move the `baseline` tag or commit history.
+- Never add, remove, or upgrade dependencies, and never edit `package-lock.json`,
+  without explicit human approval. Propose the change and explain why instead.
+- Never use real personal or financial data in code, tests, or fixtures.
+- Never disable, skip, or delete tests or lint rules to make checks pass.
+- Never fabricate test results, command output, or evidence. Report only what was actually run.
+- Never make network requests to external services from application code.
+- Do not modify files in `docs/evidence/`.
+
+## 6. Coding conventions
+
+- Plain JavaScript (ES2021), 2-space indentation, semicolons, single quotes.
+- Keep functions small and pure where possible. Do not mutate input arrays
+  (existing functions return new arrays).
+- Do not insert user-provided text into the page with `innerHTML`; use `textContent`.
+- Keep changes minimal and focused: one concern per change. No drive-by refactors.
+- Do not introduce design patterns unless a concrete maintainability problem
+  justifies it, and explain the justification in the change summary.
+
+## 7. Test expectations
+
+- `npm test` and `npm run lint` must both pass before any change is considered done.
+- Every bug fix or behavior change needs a test that fails before the change and
+  passes after it.
+- Existing tests must not be weakened. Current baseline: 8 tests passing, lint clean.
+- State exactly which commands were run and their pass/fail totals. State which
+  checks were not run.
+
+## 8. Acceptance criteria that must remain true
+
+1. A user can add an expense (title, amount, category) and it appears in the list.
+2. Adjustments are correct: food +5%, travel +10%, entertainment -10%, other +7%.
+3. Totals per category and the grand total are calculated correctly.
+4. Deleting an expense removes it from the list and from the totals.
+5. `npm test` and `npm run lint` pass.
+
+## 9. Review gates
+
+- A human reviews every diff before it is committed or merged.
+- Agents work on a separate branch, never directly on `main`.
+- Agents must provide: summary of changes, the diff, test and lint output, and notes on remaining risks.
+- Anything outside the allowed commands in section 4 requires explicit human approval first.
+
+## 10. Known issues (observed in the baseline, tag `baseline`)
+
+These were confirmed by manual reproduction. Do not "fix" them silently; fixes
+follow the assignment workflow and are reviewed by a human.
+
+- `src/app.js` renders `title` via `innerHTML` (stored XSS).
+- `index.html` / `src/app.js` accept negative amounts (no validation).
+- `index.js` builds file paths from `req.url` without confining them to the
+  project directory, and serves dotfiles such as `.gitignore` (path traversal).
+- `README.md` says 7 tests; the suite has 8.
+- `storage.js`, `app.js`, and `index.js` have no automated tests.
+
+===== project/package.json =====
+{
+  "name": "expense-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small Expense Tracker app (HTML + JS, localStorage, no external services).",
+  "scripts": {
+    "start": "node index.js",
+    "test": "jest",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "globals": "^17.14.0",
+    "jest": "^29.7.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": [
+      "**/tests/**/*.test.js"
+    ]
+  }
+}
+
+===== project/index.js =====
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const PORT = process.env.PORT || 3000;
+
+const MIME = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css'
+};
+
+const server = http.createServer((req, res) => {
+  let urlPath = req.url === '/' ? '/index.html' : req.url;
+  const filePath = path.join(__dirname, urlPath);
+
+  fs.readFile(filePath, (err, data) => {
+    if (err) {
+      res.writeHead(404, { 'Content-Type': 'text/plain' });
+      res.end('Not found');
+      return;
+    }
+    const ext = path.extname(filePath);
+    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+    res.end(data);
+  });
+});
+
+if (require.main === module) {
+  server.listen(PORT, () => {
+    console.log(`Expense Tracker running at http://localhost:${PORT}`);
+  });
+}
+
+module.exports = server;
+
+===== project/index.html =====
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Tracker</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; max-width: 720px; margin: 0 auto; padding: 24px; color: #1a1a1a; }
+    h1 { font-size: 1.5rem; }
+    form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    input, select, button { padding: 8px; font-size: 14px; border: 1px solid #ccc; border-radius: 4px; }
+    button { cursor: pointer; background: #2563eb; color: #fff; border: none; }
+    button:hover { background: #1d4ed8; }
+    button.danger { background: #dc2626; }
+    button.danger:hover { background: #b91c1c; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
+    th { background: #f3f4f6; }
+    .totals { background: #f9fafb; padding: 16px; border-radius: 8px; }
+    .totals h2 { font-size: 1.1rem; margin-top: 0; }
+    .totals li { margin-bottom: 4px; }
+    .grand { font-weight: bold; margin-top: 8px; }
+  </style>
+  <meta property="og:image" content="https://bolt.new/static/og_default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+</head>
+<body>
+  <h1>Expense Tracker</h1>
+
+  <form id="expense-form">
+    <input type="text" id="title" placeholder="Title" required />
+    <input type="number" id="amount" placeholder="Amount" step="0.01" required />
+    <select id="category">
+      <option value="food">Food</option>
+      <option value="travel">Travel</option>
+      <option value="entertainment">Entertainment</option>
+      <option value="other">Other</option>
+    </select>
+    <button type="submit">Add</button>
+  </form>
+
+  <table id="expense-table">
+    <thead>
+      <tr><th>Title</th><th>Category</th><th>Amount</th><th>Adjusted</th><th></th></tr>
+    </thead>
+    <tbody id="expense-list"></tbody>
+  </table>
+
+  <div class="totals">
+    <h2>Totals per category</h2>
+    <ul id="totals-list"></ul>
+    <div class="grand">Grand total (adjusted): $<span id="grand-total">0.00</span></div>
+  </div>
+
+  <script src="./src/calculator.js"></script>
+  <script src="./src/storage.js"></script>
+  <script src="./src/app.js"></script>
+</body>
+</html>
+
+===== project/src/calculator.js =====
+function applyCategoryAdjustment(category, amount) {
+  let adjusted = amount;
+
+  if (category === 'food') {
+    adjusted = amount + amount * 0.05; // 5% tax
+  } else if (category === 'travel') {
+    adjusted = amount + amount * 0.1; // 10% tax
+  } else if (category === 'entertainment') {
+    adjusted = amount - amount * 0.1; // 10% discount
+  } else if (category === 'other') {
+    adjusted = amount + amount * 0.07; // 7% tax
+  } else {
+    adjusted = amount;
+  }
+
+  return Math.round(adjusted * 100) / 100;
+}
+
+function totalsPerCategory(expenses) {
+  const totals = {};
+  for (const e of expenses) {
+    const adjusted = applyCategoryAdjustment(e.category, e.amount);
+    if (!totals[e.category]) totals[e.category] = 0;
+    totals[e.category] = Math.round((totals[e.category] + adjusted) * 100) / 100;
+  }
+  return totals;
+}
+
+function grandTotal(expenses) {
+  let total = 0;
+  for (const e of expenses) {
+    total += applyCategoryAdjustment(e.category, e.amount);
+  }
+  return Math.round(total * 100) / 100;
+}
+
+function addExpense(expenses, expense) {
+  return expenses.concat([expense]);
+}
+
+function deleteExpense(expenses, id) {
+  return expenses.filter((e) => e.id !== id);
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    applyCategoryAdjustment,
+    totalsPerCategory,
+    grandTotal,
+    addExpense,
+    deleteExpense
+  };
+}
+
+===== project/src/storage.js =====
+function loadExpenses() {
+  const raw = localStorage.getItem('expenses');
+  if (!raw) return [];
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return [];
+  }
+}
+
+function saveExpenses(expenses) {
+  localStorage.setItem('expenses', JSON.stringify(expenses));
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { loadExpenses, saveExpenses };
+}
+
+===== project/src/app.js =====
+/* global loadExpenses, saveExpenses, applyCategoryAdjustment, totalsPerCategory, grandTotal, addExpense, deleteExpense */
+(function () {
+  const form = document.getElementById('expense-form');
+  const list = document.getElementById('expense-list');
+  const totalsList = document.getElementById('totals-list');
+  const grandEl = document.getElementById('grand-total');
+
+  let expenses = loadExpenses();
+
+  function render() {
+    list.innerHTML = '';
+    for (const e of expenses) {
+      const adjusted = applyCategoryAdjustment(e.category, e.amount);
+
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td>' + e.title + '</td>' +
+        '<td>' + e.category + '</td>' +
+        '<td>$' + e.amount.toFixed(2) + '</td>' +
+        '<td>$' + adjusted.toFixed(2) + '</td>';
+
+      const del = document.createElement('button');
+      del.textContent = 'Delete';
+      del.className = 'danger';
+      del.addEventListener('click', function () {
+        expenses = deleteExpense(expenses, e.id);
+        saveExpenses(expenses);
+        render();
+      });
+
+      const td = document.createElement('td');
+      td.appendChild(del);
+      tr.appendChild(td);
+      list.appendChild(tr);
+    }
+
+    const totals = totalsPerCategory(expenses);
+    totalsList.innerHTML = '';
+    for (const cat in totals) {
+      const li = document.createElement('li');
+      li.textContent = cat + ': $' + totals[cat].toFixed(2);
+      totalsList.appendChild(li);
+    }
+
+    grandEl.textContent = grandTotal(expenses).toFixed(2);
+  }
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    const title = document.getElementById('title').value;
+    const amount = parseFloat(document.getElementById('amount').value);
+    const category = document.getElementById('category').value;
+
+    const expense = {
+      id: Date.now().toString(),
+      title: title,
+      amount: amount,
+      category: category
+    };
+
+    expenses = addExpense(expenses, expense);
+    saveExpenses(expenses);
+    form.reset();
+    render();
+  });
+
+  render();
+})();
+
+===== project/tests/calculator.test.js =====
+const {
+  applyCategoryAdjustment,
+  totalsPerCategory,
+  grandTotal,
+  addExpense,
+  deleteExpense
+} = require('../src/calculator');
+
+describe('applyCategoryAdjustment', () => {
+  test('food applies 5% tax', () => {
+    expect(applyCategoryAdjustment('food', 100)).toBe(105);
+  });
+
+  test('travel applies 10% tax', () => {
+    expect(applyCategoryAdjustment('travel', 100)).toBe(110);
+  });
+
+  test('entertainment applies 10% discount', () => {
+    expect(applyCategoryAdjustment('entertainment', 100)).toBe(90);
+  });
+
+  test('unknown category returns amount unchanged', () => {
+    expect(applyCategoryAdjustment('unknown', 100)).toBe(100);
+  });
+});
+
+describe('totalsPerCategory', () => {
+  test('groups adjusted amounts by category', () => {
+    const expenses = [
+      { id: '1', title: 'a', amount: 100, category: 'food' },
+      { id: '2', title: 'b', amount: 200, category: 'travel' },
+      { id: '3', title: 'c', amount: 100, category: 'food' }
+    ];
+    expect(totalsPerCategory(expenses)).toEqual({ food: 210, travel: 220 });
+  });
+});
+
+describe('grandTotal', () => {
+  test('sums adjusted amounts across all categories', () => {
+    const expenses = [
+      { id: '1', title: 'a', amount: 100, category: 'food' },
+      { id: '2', title: 'b', amount: 100, category: 'entertainment' }
+    ];
+    expect(grandTotal(expenses)).toBe(195);
+  });
+});
+
+describe('addExpense', () => {
+  test('appends an expense without mutating the original list', () => {
+    const expenses = [{ id: '1', title: 'a', amount: 10, category: 'food' }];
+    const next = addExpense(expenses, { id: '2', title: 'b', amount: 20, category: 'travel' });
+    expect(next).toHaveLength(2);
+    expect(expenses).toHaveLength(1);
+  });
+});
+
+describe('deleteExpense', () => {
+  test('removes the expense with the given id', () => {
+    const expenses = [
+      { id: '1', title: 'a', amount: 10, category: 'food' },
+      { id: '2', title: 'b', amount: 20, category: 'travel' }
+    ];
+    expect(deleteExpense(expenses, '1')).toEqual([
+      { id: '2', title: 'b', amount: 20, category: 'travel' }
+    ]);
+  });
+});
+
+===== project/README.md =====
+# Expense Tracker
+
+A small Expense Tracker app built with plain HTML and JavaScript. Expenses are stored in the browser's `localStorage` — no server, no database, no external services.
+
+## Features
+
+- Add an expense (title, amount, category)
+- Delete an expense
+- View totals per category
+- Per-category adjustments applied automatically:
+  - **Food**: +5% tax
+  - **Travel**: +10% tax
+  - **Entertainment**: -10% discount
+  - **Other**: +7% tax
+
+## Project structure
+
+```
+index.html          UI
+index.js            tiny static file server
+src/calculator.js   business logic (adjustments, totals, add/delete)
+src/storage.js      localStorage load/save helpers
+src/app.js          UI wiring (DOM events, rendering)
+tests/calculator.test.js   Jest tests for calculator.js
+package.json
+README.md
+```
+
+## Commands
+
+| Command         | What it does                              |
+|-----------------|-------------------------------------------|
+| `npm install`   | Install dependencies (Jest, ESLint)       |
+| `npm start`     | Start the local server on port 3000       |
+| `npm test`      | Run the Jest test suite                   |
+| `npm run lint`  | Run ESLint over the project               |
+
+## Running it
+
+1. `npm install`
+2. `npm start`
+3. Open <http://localhost:3000> in your browser.
+
+## Testing
+
+`npm test` runs the Jest tests in `tests/`. There are 7 tests covering
+per-category adjustments, totals per category, grand total, adding and
+deleting expenses.
+
+## Notes
+
+This is a quick prototype: no input validation or extra protection beyond
+what the browser form attributes provide. No real data is stored or sent
+anywhere.
+
