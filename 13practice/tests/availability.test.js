@@ -69,3 +69,10 @@ test('T10 duration that is not a number is invalid', () => {
   assert.strictEqual(r.available, false);
   assert.strictEqual(r.reason, 'INVALID');
 });
+
+test('T11 duration 120.5 is invalid with a clear message', () => {
+  const r = check('A101', '2026-12-10T15:00:00', 120.5);
+  assert.strictEqual(r.available, false);
+  assert.strictEqual(r.reason, 'INVALID');
+  assert.ok(r.messages[0].includes('too long'));
+});
