@@ -26,6 +26,15 @@ test('T3 duration 120 on a free slot is available', () => {
   assert.strictEqual(r.available, true);
 });
 
+// Added for Issue #2 (regression test)
+test('T4 duration 121 is invalid with a clear message', () => {
+  const r = check('A101', '2026-12-10T15:00:00', 121);
+  assert.strictEqual(r.available, false);
+  assert.strictEqual(r.reason, 'INVALID');
+  assert.ok(r.messages[0].includes('too long'));
+  assert.ok(r.messages[0].includes('120'));
+});
+
 test('T5 overlapping booking is unavailable', () => {
   const r = check('A101', '2026-12-10T10:30:00', 30);
   assert.strictEqual(r.available, false);

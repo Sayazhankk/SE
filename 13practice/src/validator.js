@@ -16,7 +16,9 @@ function validateRequest(request, now = new Date()) {
   } else if (duration <= 0) {
     errors.push('Duration must be greater than 0 minutes.');
   } else if (duration > MAX_DURATION_MINUTES) {
-    errors.push('Invalid duration.');
+    errors.push(
+      `Duration ${duration} minutes is too long. The maximum is ${MAX_DURATION_MINUTES} minutes. Please choose ${MAX_DURATION_MINUTES} minutes or less.`
+    );
   }
 
   return errors;
