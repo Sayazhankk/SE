@@ -1,0 +1,9 @@
+{
+  "name": "smart-campus-room-checker",
+  "version": "1.0.0",
+  "description": "Room availability checker with fictional data",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT"
+}
